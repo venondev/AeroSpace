@@ -1,0 +1,151 @@
+# herbstluftwm-flavoured AeroSpace config
+# Copy to ~/.aerospace.toml (or ~/.config/aerospace/aerospace.toml) and run `aerospace reload-config`.
+#
+# Modelled on herbstluftwm's default autostart (Mod = Mod1 = alt).
+# Lines marked "GUESS" are my guesses about your setup; change them freely.
+#
+# Known gaps vs herbstluftwm (need code changes in the fork, see notes/herbstluftwm-to-aerospace.md):
+#   - alt-N pulls tag N to the focused monitor, but the other monitor gets a stub
+#     workspace instead of swapping (no swap_monitors_to_get_tag yet).
+#   - alt-period/comma cycle workspaces on the current monitor only.
+#   - Empty frames don't exist: a split disappears once its last window closes.
+#   - No grid layout, no pseudotile, no "split explode", no "remove" for a single frame.
+
+config-version = 2
+
+start-at-login = true          # GUESS
+auto-reload-config = true
+
+# herbstluftwm keeps the frame tree exactly as you built it.
+# `split` only works with flatten normalization off.
+enable-normalization-flatten-containers = false
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+accordion-padding = 30
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+automatically-unhide-macos-hidden-apps = false
+
+# herbstluftwm tags 1-9 always exist.
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+
+focus-follows-mouse.enabled = false   # hlwm default is focus_follows_mouse 0
+
+# Bindings are by physical key position (qwerty), so they work on any input layout.
+key-mapping.preset = 'qwerty'
+
+# hlwm default: frame_gap 4, window_gap 0. GUESS: small gaps like hlwm defaults.
+gaps.inner.horizontal = 4
+gaps.inner.vertical =   4
+gaps.outer.left =       4
+gaps.outer.bottom =     4
+gaps.outer.top =        4
+gaps.outer.right =      4
+
+[mode.main.binding]
+    # --- session ---------------------------------------------------------
+    # hlwm: Mod-Shift-r reload, Mod-Shift-c close, Mod-Return terminal
+    alt-shift-r = 'reload-config'
+    alt-shift-c = 'close'
+    # GUESS: Terminal.app. Swap for your terminal, e.g. 'exec-and-forget open -na Alacritty'
+    alt-enter = '''exec-and-forget osascript -e 'tell application "Terminal" to do script' -e 'tell application "Terminal" to activate' '''
+
+    # --- focus (hlwm: Mod-hjkl / Mod-arrows; crosses monitors like focus_crosses_monitor_boundaries=1)
+    alt-h     = 'focus --boundaries all-monitors-outer-frame left'
+    alt-j     = 'focus --boundaries all-monitors-outer-frame down'
+    alt-k     = 'focus --boundaries all-monitors-outer-frame up'
+    alt-l     = 'focus --boundaries all-monitors-outer-frame right'
+    alt-left  = 'focus --boundaries all-monitors-outer-frame left'
+    alt-down  = 'focus --boundaries all-monitors-outer-frame down'
+    alt-up    = 'focus --boundaries all-monitors-outer-frame up'
+    alt-right = 'focus --boundaries all-monitors-outer-frame right'
+
+    # --- shift (hlwm: Mod-Shift-hjkl / arrows) ---------------------------
+    alt-shift-h     = 'move --boundaries all-monitors-outer-frame left'
+    alt-shift-j     = 'move --boundaries all-monitors-outer-frame down'
+    alt-shift-k     = 'move --boundaries all-monitors-outer-frame up'
+    alt-shift-l     = 'move --boundaries all-monitors-outer-frame right'
+    alt-shift-left  = 'move --boundaries all-monitors-outer-frame left'
+    alt-shift-down  = 'move --boundaries all-monitors-outer-frame down'
+    alt-shift-up    = 'move --boundaries all-monitors-outer-frame up'
+    alt-shift-right = 'move --boundaries all-monitors-outer-frame right'
+
+    # --- splitting (hlwm: Mod-u split bottom, Mod-o split right) ----------
+    # AeroSpace wraps the focused window in a new container; the next window
+    # you open or move next to it lands inside that container.
+    alt-u = 'split vertical'
+    alt-o = 'split horizontal'
+    # hlwm Mod-Control-space (split explode) has no direct equivalent;
+    # closest is flattening the whole workspace:
+    alt-ctrl-space = 'flatten-workspace-tree'
+
+    # --- resizing (hlwm: Mod-Control-hjkl / arrows) ----------------------
+    # AeroSpace resizes by width/height, not by edge direction.
+    alt-ctrl-h     = 'resize width -50'
+    alt-ctrl-l     = 'resize width +50'
+    alt-ctrl-j     = 'resize height +50'
+    alt-ctrl-k     = 'resize height -50'
+    alt-ctrl-left  = 'resize width -50'
+    alt-ctrl-right = 'resize width +50'
+    alt-ctrl-down  = 'resize height +50'
+    alt-ctrl-up    = 'resize height -50'
+
+    # --- layouts (hlwm: Mod-space cycle_layout) ---------------------------
+    # accordion is the closest thing to hlwm's "max" layout.
+    alt-space       = 'layout tiles accordion'
+    alt-shift-space = 'layout horizontal vertical'
+
+    # --- window state (hlwm: Mod-s floating, Mod-f fullscreen, Mod-Shift-m minimize)
+    alt-s       = 'layout floating tiling'
+    alt-f       = 'fullscreen'
+    alt-shift-m = 'macos-native-minimize'
+
+    # --- cycling (hlwm: Mod-BackSpace cycle_monitor, Mod-Tab cycle_all, Mod-c cycle)
+    alt-backspace = 'focus-monitor --wrap-around next'
+    alt-tab       = 'focus --boundaries-action wrap-around-the-workspace dfs-next'
+    alt-shift-tab = 'focus --boundaries-action wrap-around-the-workspace dfs-prev'
+    alt-c         = 'focus --boundaries-action wrap-around-the-workspace dfs-next'
+
+    # --- tags (hlwm: Mod-N use_index, Mod-Shift-N move_index) -------------
+    # summon-workspace = show N on the *focused* monitor, like use_index.
+    alt-1 = 'summon-workspace 1'
+    alt-2 = 'summon-workspace 2'
+    alt-3 = 'summon-workspace 3'
+    alt-4 = 'summon-workspace 4'
+    alt-5 = 'summon-workspace 5'
+    alt-6 = 'summon-workspace 6'
+    alt-7 = 'summon-workspace 7'
+    alt-8 = 'summon-workspace 8'
+    alt-9 = 'summon-workspace 9'
+
+    alt-shift-1 = 'move-node-to-workspace 1'
+    alt-shift-2 = 'move-node-to-workspace 2'
+    alt-shift-3 = 'move-node-to-workspace 3'
+    alt-shift-4 = 'move-node-to-workspace 4'
+    alt-shift-5 = 'move-node-to-workspace 5'
+    alt-shift-6 = 'move-node-to-workspace 6'
+    alt-shift-7 = 'move-node-to-workspace 7'
+    alt-shift-8 = 'move-node-to-workspace 8'
+    alt-shift-9 = 'move-node-to-workspace 9'
+
+    # hlwm: Mod-period / Mod-comma use_index +1/-1 --skip-visible
+    alt-period = 'workspace --wrap-around next'
+    alt-comma  = 'workspace --wrap-around prev'
+
+    # GUESS: hlwm has no default binding for use_previous; many configs put it on Mod-grave.
+    alt-backtick = 'workspace-back-and-forth'
+
+    # Stand-in for things hlwm does with frames (remove, join, reset).
+    alt-r = 'mode frame'
+
+# hlwm "remove"/frame surgery. Enter with alt-r, leave with esc.
+[mode.frame.binding]
+    esc = 'mode main'
+    r   = ['flatten-workspace-tree', 'mode main']   # reset the whole workspace tree
+    h   = ['join-with left',  'mode main']          # merge focused window into neighbour's frame
+    j   = ['join-with down',  'mode main']
+    k   = ['join-with up',    'mode main']
+    l   = ['join-with right', 'mode main']
+    backspace = ['close-all-windows-but-current', 'mode main']

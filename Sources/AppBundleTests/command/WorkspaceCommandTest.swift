@@ -173,4 +173,69 @@ struct WorkspaceCommandTest {
         assertEquals(result.exitCode.rawValue, 0)
         assertEquals(globalFocus.workspace.name, "b")
     }
+
+    @Test func testParseAllMonitorsAndSkipVisible() {
+        testParseSingleCommandSucc(
+            "workspace --all-monitors next",
+            WorkspaceCmdArgs(target: .relative(.next)).with(\.allMonitors, true),
+        )
+        testParseSingleCommandSucc(
+            "workspace --all-monitors --skip-visible --wrap-around prev",
+            WorkspaceCmdArgs(target: .relative(.prev), wrapAround: true).with(\.allMonitors, true).with(\.skipVisible, true),
+        )
+        testParseSingleCommandSucc(
+            "workspace --stdin --skip-visible next",
+            WorkspaceCmdArgs(target: .relative(.next)).with(\.commonState.explicitStdinFlag, true).with(\.skipVisible, true),
+        )
+        assertEquals(parseCommand("workspace --all-monitors W").errorOrNil, "--all-monitors requires using (next|prev) argument")
+        assertEquals(parseCommand("workspace --skip-visible W").errorOrNil, "--skip-visible requires using (next|prev) argument")
+        assertEquals(parseCommand("workspace --stdin --all-monitors next").errorOrNil, "ERROR: Conflicting flags: --all-monitors, --stdin")
+    }
+
+    @Test func testRelativeNext_allMonitors() async {
+        _ = Workspace.get(byName: "b")
+        _ = Workspace.get(byName: "c")
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+
+        let result = await parseCommand("workspace --all-monitors next").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(result.stderr, [])
+        assertEquals(globalFocus.workspace.name, "b")
+        assertEquals(mainMonitorInfo.visibleWorkspace.name, "b")
+    }
+
+    @Test func testRelativePrev_allMonitors_skipVisible_wrapAround() async {
+        _ = Workspace.get(byName: "b")
+        _ = Workspace.get(byName: "c")
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+        let last = Workspace.all.sorted().last!.name // "a" is the first, so prev wraps around to the last one
+
+        let result = await parseCommand("workspace --all-monitors --skip-visible --wrap-around prev").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(globalFocus.workspace.name, last)
+        assertEquals(mainMonitorInfo.visibleWorkspace.name, last)
+    }
+
+    @Test func testRelativeNext_allMonitors_noNext_failsWithoutWrap() async {
+        _ = Workspace.get(byName: "a")
+        assertTrue(Workspace.get(byName: "z").focusWorkspace())
+
+        let result = await parseCommand("workspace --all-monitors next").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(result.exitCode.rawValue, 2)
+        assertEquals(globalFocus.workspace.name, "z")
+    }
+
+    @Test func testGetNextPrevWorkspace_skipVisible_keepsCurrent() {
+        assertTrue(Workspace.get(byName: "b").focusWorkspace())
+        // "b" is visible, but it's the current workspace, so it must stay in the list to resolve its position
+        let next = getNextPrevWorkspace(
+            current: Workspace.get(byName: "b"),
+            isNext: true,
+            wrapAround: false,
+            stdin: "a b c",
+            target: globalFocus,
+            skipVisible: true,
+        )
+        assertEquals(next.getOrDie().name, "c")
+    }
 }

@@ -15,18 +15,25 @@ struct SummonWorkspaceCommand: Command {
                     .succ(io.err("Workspace '\(workspace.name)' is already visible on the focused monitor. Tip: use --fail-if-noop to exit with non-zero code"))
             }
         }
-        let prevMonitor = workspace.isVisible ? workspace.workspaceMonitorInfo : nil
-        if monitor.setVisibleWorkspace(workspace) {
-            if let prevMonitor {
-                let stubWorkspace = getStubWorkspace(for: prevMonitor)
-                check(
-                    prevMonitor.setVisibleWorkspace(stubWorkspace),
-                    "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
-                )
-            }
-            return .from(bool: workspace.focusWorkspace())
-        } else {
-            return .fail(io.err("Can't move workspace '\(workspace.name)' to monitor '\(monitor.name)'. workspace-to-monitor-force-assignment doesn't allow it"))
+        return .from(bool: summonWorkspace(workspace, to: monitor, io))
+    }
+}
+
+/// Show `workspace` on `monitor` and focus it. If `workspace` was visible on another monitor,
+/// that monitor gets a stub workspace.
+@MainActor func summonWorkspace(_ workspace: Workspace, to monitor: MonitorInfo, _ io: CmdIo) -> Bool {
+    let prevMonitor = workspace.isVisible ? workspace.workspaceMonitorInfo : nil
+    if monitor.setVisibleWorkspace(workspace) {
+        if let prevMonitor, prevMonitor.rect.topLeftCorner != monitor.rect.topLeftCorner {
+            let stubWorkspace = getStubWorkspace(for: prevMonitor)
+            check(
+                prevMonitor.setVisibleWorkspace(stubWorkspace),
+                "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
+            )
         }
+        return workspace.focusWorkspace()
+    } else {
+        io.err("Can't move workspace '\(workspace.name)' to monitor '\(monitor.name)'. workspace-to-monitor-force-assignment doesn't allow it")
+        return false
     }
 }

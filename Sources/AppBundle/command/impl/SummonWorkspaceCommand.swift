@@ -16,13 +16,19 @@ struct SummonWorkspaceCommand: Command {
             }
         }
         let prevMonitor = workspace.isVisible ? workspace.workspaceMonitorInfo : nil
+        // herbstluftwm-like swap_monitors_to_get_tag: the focused monitor's workspace goes to the monitor we take the workspace from
+        let workspaceToSwap = args.swap ? monitor.visibleWorkspace : nil
         if monitor.setVisibleWorkspace(workspace) {
             if let prevMonitor {
-                let stubWorkspace = getStubWorkspace(for: prevMonitor)
-                check(
-                    prevMonitor.setVisibleWorkspace(stubWorkspace),
-                    "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
-                )
+                // workspace-to-monitor-force-assignment may disallow the swap. Fall back to the stub in that case
+                let swapped = workspaceToSwap.map { prevMonitor.setVisibleWorkspace($0) } == true
+                if !swapped {
+                    let stubWorkspace = getStubWorkspace(for: prevMonitor)
+                    check(
+                        prevMonitor.setVisibleWorkspace(stubWorkspace),
+                        "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
+                    )
+                }
             }
             return .from(bool: workspace.focusWorkspace())
         } else {

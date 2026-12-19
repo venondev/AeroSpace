@@ -68,10 +68,10 @@ struct WorkspaceCommand: Command {
                 : Workspace.all.filter { allMonitors || $0.workspaceMonitorInfo.rect.topLeftCorner == currentMonitor.rect.topLeftCorner }
                     .toSet()
                     .union([current])
-                    .sorted()
+                    .sorted(),
         )
-            // Keep the current workspace in the list, so that its position can be found
-            .filter { !skipVisible || !$0.isVisible || $0 == current }
+        // Keep the current workspace in the list, so that its position can be found
+        .filter { !skipVisible || !$0.isVisible || $0 == current }
         if workspaces.isEmpty { throw "The list of workspaces is empty" }
         let index = workspaces.firstIndex(where: { $0 == target.workspace })
             .map { index in isNext ? index + 1 : index - 1 }

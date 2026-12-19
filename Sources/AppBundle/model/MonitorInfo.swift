@@ -100,22 +100,22 @@ nonisolated(unsafe) private var testMonitorInfos: [MonitorInfo] = [testMonitorIn
 /// Unit tests only. Adds a monitor to the right of the existing test monitors
 @MainActor func addTestMonitor(name: String) -> MonitorInfo {
     check(isUnitTest)
-    let rect = Rect(topLeftX: testMonitorInfos.map { $0.rect.maxX }.max() ?? 0, topLeftY: 0, width: 1920, height: 1080)
+    let rect = Rect(topLeftX: unsafe testMonitorInfos.lazy.map { $0.rect.maxX }.max() ?? 0, topLeftY: 0, width: 1920, height: 1080)
     let info = MonitorInfoImpl(
-        monitorAppKitNsScreenScreensId: testMonitorInfos.count + 1,
+        monitorAppKitNsScreenScreensId: unsafe testMonitorInfos.count + 1,
         name: name,
         rect: rect,
         visibleRect: rect,
         isMain: false,
     )
-    testMonitorInfos.append(info)
+    unsafe testMonitorInfos.append(info)
     return info
 }
 
 /// Unit tests only. Leaves only the main test monitor
 @MainActor func resetTestMonitors() {
     check(isUnitTest)
-    testMonitorInfos = [testMonitorInfo]
+    unsafe testMonitorInfos = [testMonitorInfo]
     gcMonitors()
 }
 
@@ -131,7 +131,7 @@ var mainMonitorInfo: MonitorInfo {
 
 var globalUnsortedMonitorInfos: [MonitorInfo] {
     isUnitTest
-        ? testMonitorInfos
+        ? unsafe testMonitorInfos
         : NSScreen.screens.enumerated().map { $0.element.toMonitorInfo(monitorAppKitNsScreenScreensId: $0.offset + 1) }
 }
 

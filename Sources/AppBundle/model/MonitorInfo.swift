@@ -94,6 +94,31 @@ private let testMonitorInfo = MonitorInfoImpl(
     isMain: true,
 )
 
+/// Monitors that unit tests see. Tests may append extra monitors via ``addTestMonitor``
+nonisolated(unsafe) private var testMonitorInfos: [MonitorInfo] = [testMonitorInfo]
+
+/// Unit tests only. Adds a monitor to the right of the existing test monitors
+@MainActor func addTestMonitor(name: String) -> MonitorInfo {
+    check(isUnitTest)
+    let rect = Rect(topLeftX: testMonitorInfos.map { $0.rect.maxX }.max() ?? 0, topLeftY: 0, width: 1920, height: 1080)
+    let info = MonitorInfoImpl(
+        monitorAppKitNsScreenScreensId: testMonitorInfos.count + 1,
+        name: name,
+        rect: rect,
+        visibleRect: rect,
+        isMain: false,
+    )
+    testMonitorInfos.append(info)
+    return info
+}
+
+/// Unit tests only. Leaves only the main test monitor
+@MainActor func resetTestMonitors() {
+    check(isUnitTest)
+    testMonitorInfos = [testMonitorInfo]
+    gcMonitors()
+}
+
 var mainMonitorInfo: MonitorInfo {
     if isUnitTest { return testMonitorInfo }
     let screens = NSScreen.screens
@@ -106,7 +131,7 @@ var mainMonitorInfo: MonitorInfo {
 
 var globalUnsortedMonitorInfos: [MonitorInfo] {
     isUnitTest
-        ? [testMonitorInfo]
+        ? testMonitorInfos
         : NSScreen.screens.enumerated().map { $0.element.toMonitorInfo(monitorAppKitNsScreenScreensId: $0.offset + 1) }
 }
 

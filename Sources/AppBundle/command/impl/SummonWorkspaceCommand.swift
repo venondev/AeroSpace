@@ -15,21 +15,27 @@ struct SummonWorkspaceCommand: Command {
                     .succ(io.err("Workspace '\(workspace.name)' is already visible on the focused monitor. Tip: use --fail-if-noop to exit with non-zero code"))
             }
         }
-        return .from(bool: summonWorkspace(workspace, to: monitor, io))
+        return .from(bool: summonWorkspace(workspace, to: monitor, swap: args.swap, io))
     }
 }
 
 /// Show `workspace` on `monitor` and focus it. If `workspace` was visible on another monitor,
-/// that monitor gets a stub workspace.
-@MainActor func summonWorkspace(_ workspace: Workspace, to monitor: MonitorInfo, _ io: CmdIo) -> Bool {
+/// that monitor gets a stub workspace, or, if `swap` is true, the workspace previously visible on `monitor`.
+@MainActor func summonWorkspace(_ workspace: Workspace, to monitor: MonitorInfo, swap: Bool = false, _ io: CmdIo) -> Bool {
     let prevMonitor = workspace.isVisible ? workspace.workspaceMonitorInfo : nil
+    // herbstluftwm-like swap_monitors_to_get_tag: the focused monitor's workspace goes to the monitor we take the workspace from
+    let workspaceToSwap = swap ? monitor.visibleWorkspace : nil
     if monitor.setVisibleWorkspace(workspace) {
         if let prevMonitor, prevMonitor.rect.topLeftCorner != monitor.rect.topLeftCorner {
-            let stubWorkspace = getStubWorkspace(for: prevMonitor)
-            check(
-                prevMonitor.setVisibleWorkspace(stubWorkspace),
-                "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
-            )
+            // workspace-to-monitor-force-assignment may disallow the swap. Fall back to the stub in that case
+            let swapped = workspaceToSwap.map { prevMonitor.setVisibleWorkspace($0) } == true
+            if !swapped {
+                let stubWorkspace = getStubWorkspace(for: prevMonitor)
+                check(
+                    prevMonitor.setVisibleWorkspace(stubWorkspace),
+                    "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
+                )
+            }
         }
         return workspace.focusWorkspace()
     } else {

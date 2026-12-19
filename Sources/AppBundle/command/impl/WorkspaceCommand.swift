@@ -72,6 +72,12 @@ struct WorkspaceCommand: Command {
         )
         // Keep the current workspace in the list, so that its position can be found
         .filter { !skipVisible || !$0.isVisible || $0 == current }
+        // --all-monitors shows the found workspace on the focused monitor.
+        // Skip workspaces that workspace-to-monitor-force-assignment pins to other monitors
+        .filter { workspace in
+            !allMonitors || workspace == current
+                || workspace.forceAssignedMonitorInfo.map { $0.rect.topLeftCorner == currentMonitor.rect.topLeftCorner } ?? true
+        }
         if workspaces.isEmpty { throw "The list of workspaces is empty" }
         let index = workspaces.firstIndex(where: { $0 == target.workspace })
             .map { index in isNext ? index + 1 : index - 1 }

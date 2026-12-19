@@ -268,4 +268,26 @@ struct WorkspaceCommandTest {
         assertEquals(left.visibleWorkspace.name, "b")
         assertNotEquals(right.visibleWorkspace.name, "b")
     }
+
+    @Test func testRelativeNext_allMonitors_skipsWorkspacesForceAssignedToOtherMonitors() async {
+        let left = mainMonitorInfo
+        let right = addTestMonitor(name: "Right Test Monitor")
+        config.workspaceToMonitorForceAssignment = ["c": [.sequenceNumber(2)]]
+        // Keep the empty workspaces alive when they become invisible, like persistent-workspaces in a real config
+        config.persistentWorkspaces = ["a", "b", "c", "d"]
+        _ = Workspace.get(byName: "c")
+        _ = Workspace.get(byName: "d")
+        assertTrue(right.setVisibleWorkspace(Workspace.get(byName: "b")))
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+
+        // "c" is pinned to the right monitor and can't be shown on the left one, so it's skipped instead of failing
+        let next = await parseCommand("workspace --all-monitors --skip-visible --wrap-around next").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(next.exitCode.rawValue, 0)
+        assertEquals(left.visibleWorkspace.name, "d")
+        assertEquals(right.visibleWorkspace.name, "b")
+
+        let prev = await parseCommand("workspace --all-monitors --skip-visible --wrap-around prev").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(prev.exitCode.rawValue, 0)
+        assertEquals(left.visibleWorkspace.name, "a")
+    }
 }

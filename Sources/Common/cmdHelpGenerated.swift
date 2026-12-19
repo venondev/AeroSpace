@@ -182,5 +182,5 @@ let workspace_back_and_forth_help_generated = """
 let workspace_help_generated = """
     USAGE: workspace [-h|--help] [--auto-back-and-forth] [--fail-if-noop] [--] <workspace-name>
        OR: workspace [-h|--help] [--wrap-around] [--stdin|--no-stdin] [--skip-visible] (next|prev)
-       OR: workspace [-h|--help] [--wrap-around] --all-monitors [--skip-visible] (next|prev)
+       OR: workspace [-h|--help] [--wrap-around] --all-monitors [--no-stdin] [--skip-visible] (next|prev)
     """

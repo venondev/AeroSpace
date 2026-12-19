@@ -11,7 +11,7 @@ include::util/man-attributes.adoc[]
 // tag::synopsis[]
 aerospace workspace [-h|--help] [--auto-back-and-forth] [--fail-if-noop] [--] <workspace-name>
 aerospace workspace [-h|--help] [--wrap-around] [--stdin|--no-stdin] [--skip-visible] (next|prev)
-aerospace workspace [-h|--help] [--wrap-around] --all-monitors [--skip-visible] (next|prev)
+aerospace workspace [-h|--help] [--wrap-around] --all-monitors [--no-stdin] [--skip-visible] (next|prev)
 
 // end::synopsis[]
 
@@ -33,6 +33,7 @@ Focuses next or previous workspace in *the list*.
 
 With `--all-monitors`, the found workspace is shown on the focused monitor (like `summon-workspace`),
 instead of focusing it on the monitor it's bound to.
+Workspaces that `workspace-to-monitor-force-assignment` assigns to other monitors are skipped.
 This mimics herbstluftwm `use_index +1`.
 
 // =========================================================== Options
@@ -51,7 +52,8 @@ Incompatible with `--auto-back-and-forth`
 
 --all-monitors::
 Cycle through workspaces of all monitors, and show the found workspace on the focused monitor.
-Incompatible with `--stdin`
+Incompatible with `--stdin`.
+When stdin is not a TTY (e.g. in scripts), add `--no-stdin`
 
 --skip-visible::
 Skip workspaces that are visible on other monitors.

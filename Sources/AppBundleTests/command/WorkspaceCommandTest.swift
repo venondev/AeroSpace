@@ -238,4 +238,34 @@ struct WorkspaceCommandTest {
         )
         assertEquals(next.getOrDie().name, "c")
     }
+
+    @Test func testRelativeNext_allMonitors_skipVisible_twoMonitors() async {
+        let left = mainMonitorInfo
+        let right = addTestMonitor(name: "Right Test Monitor")
+        _ = Workspace.get(byName: "c")
+        assertTrue(right.setVisibleWorkspace(Workspace.get(byName: "b")))
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+
+        // "b" is visible on the right monitor, so it's skipped
+        let result = await parseCommand("workspace --all-monitors --skip-visible next").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(globalFocus.workspace.name, "c")
+        assertEquals(left.visibleWorkspace.name, "c")
+        assertEquals(right.visibleWorkspace.name, "b")
+    }
+
+    @Test func testRelativeNext_allMonitors_twoMonitors_summonsVisible() async {
+        let left = mainMonitorInfo
+        let right = addTestMonitor(name: "Right Test Monitor")
+        _ = Workspace.get(byName: "c")
+        assertTrue(right.setVisibleWorkspace(Workspace.get(byName: "b")))
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+
+        // Without --skip-visible, "b" is taken from the right monitor
+        let result = await parseCommand("workspace --all-monitors next").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(globalFocus.workspace.name, "b")
+        assertEquals(left.visibleWorkspace.name, "b")
+        assertNotEquals(right.visibleWorkspace.name, "b")
+    }
 }

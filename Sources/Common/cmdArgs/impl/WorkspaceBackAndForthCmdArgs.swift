@@ -4,7 +4,11 @@ public struct WorkspaceBackAndForthCmdArgs: CmdArgs {
     public static let parser: CmdParser<Self> = .init(
         kind: .workspaceBackAndForth,
         help: workspace_back_and_forth_help_generated,
-        flags: [:],
+        flags: [
+            "--per-monitor": trueBoolFlag(\.perMonitor),
+        ],
         posArgs: [],
     )
+
+    public var perMonitor: Bool = false
 }

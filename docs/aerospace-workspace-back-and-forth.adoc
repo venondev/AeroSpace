@@ -9,7 +9,7 @@ include::util/man-attributes.adoc[]
 == Synopsis
 [verse]
 // tag::synopsis[]
-aerospace workspace-back-and-forth [-h|--help]
+aerospace workspace-back-and-forth [-h|--help] [--per-monitor]
 
 // end::synopsis[]
 
@@ -24,6 +24,10 @@ Because unlike windows, workspaces can not be "closed".
 Workspaces are name-addressable objects.
 They are created and destroyed on the fly.
 
+With `--per-monitor`, the workspace that was previously visible on the focused monitor
+is shown on the focused monitor (like `summon-workspace`).
+This mimics herbstluftwm `use_previous`.
+
 Also see: <<focus-back-and-forth, focus-back-and-forth>>
 // end::body[]
 
@@ -31,6 +35,7 @@ Also see: <<focus-back-and-forth, focus-back-and-forth>>
 include::util/conditional-options-header.adoc[]
 
 -h, --help:: Print help
+--per-monitor:: Switch to the workspace that was previously visible on the focused monitor, and show it on the focused monitor
 
 // =========================================================== Footer
 include::util/man-footer.adoc[]

@@ -8,6 +8,8 @@ public struct WorkspaceCmdArgs: CmdArgs {
             "--auto-back-and-forth": ArgParser(\._autoBackAndForth, constSubArgParserFun(true)),
             "--wrap-around": ArgParser(\._wrapAround, constSubArgParserFun(true)),
             "--fail-if-noop": trueBoolFlag(\.failIfNoop),
+            "--all-monitors": trueBoolFlag(\.allMonitors),
+            "--skip-visible": trueBoolFlag(\.skipVisible),
 
             "--stdin": ArgParser(\.commonState.explicitStdinFlag, constSubArgParserFun(true)),
             "--no-stdin": ArgParser(\.commonState.explicitStdinFlag, constSubArgParserFun(false)),
@@ -18,6 +20,7 @@ public struct WorkspaceCmdArgs: CmdArgs {
         ],
         conflictingFlags: [
             ["--stdin", "--no-stdin"],
+            ["--stdin", "--all-monitors"],
         ],
     )
 
@@ -25,6 +28,8 @@ public struct WorkspaceCmdArgs: CmdArgs {
     public var _autoBackAndForth: Bool?
     public var failIfNoop: Bool = false
     public var _wrapAround: Bool?
+    public var allMonitors: Bool = false
+    public var skipVisible: Bool = false
 }
 
 func parseWorkspaceCmdArgs(_ args: StrArrSlice) -> ParsedCmd<WorkspaceCmdArgs> {
@@ -33,6 +38,8 @@ func parseWorkspaceCmdArgs(_ args: StrArrSlice) -> ParsedCmd<WorkspaceCmdArgs> {
         .filterNot("--auto-back-and-forth is incompatible with \(NextPrev.unionLiteral)") { $0._autoBackAndForth != nil && $0.target.val.isRelatve }
         .filterNot("--fail-if-noop is incompatible with \(NextPrev.unionLiteral)") { $0.failIfNoop && $0.target.val.isRelatve }
         .filterNot("--fail-if-noop is incompatible with --auto-back-and-forth") { $0.autoBackAndForth && $0.failIfNoop }
+        .filter("--all-monitors requires using \(NextPrev.unionLiteral) argument") { $0.allMonitors.implies($0.target.val.isRelatve) }
+        .filter("--skip-visible requires using \(NextPrev.unionLiteral) argument") { $0.skipVisible.implies($0.target.val.isRelatve) }
         .filter("--stdin and --no-stdin require using \(NextPrev.unionLiteral) argument") { ($0.commonState.explicitStdinFlag != nil).implies($0.target.val.isRelatve) }
 }
 

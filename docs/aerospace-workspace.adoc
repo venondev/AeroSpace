@@ -10,7 +10,8 @@ include::util/man-attributes.adoc[]
 [verse]
 // tag::synopsis[]
 aerospace workspace [-h|--help] [--auto-back-and-forth] [--fail-if-noop] [--] <workspace-name>
-aerospace workspace [-h|--help] [--wrap-around] [--stdin|--no-stdin] (next|prev)
+aerospace workspace [-h|--help] [--wrap-around] [--stdin|--no-stdin] [--skip-visible] (next|prev)
+aerospace workspace [-h|--help] [--wrap-around] --all-monitors [--skip-visible] (next|prev)
 
 // end::synopsis[]
 
@@ -27,7 +28,12 @@ aerospace workspace [-h|--help] [--wrap-around] [--stdin|--no-stdin] (next|prev)
 Focuses next or previous workspace in *the list*.
 
 * If `--stdin` is specified, then *the list* is taken from stdin
+* If `--all-monitors` is specified, then *the list* is defined as all workspaces (even empty ones) on all monitors in alphabetical order
 * Otherwise, *the list* is defined as all workspaces (even empty ones) on focused monitor in alphabetical order
+
+With `--all-monitors`, the found workspace is shown on the focused monitor (like `summon-workspace`),
+instead of focusing it on the monitor it's bound to.
+This mimics herbstluftwm `use_index +1`.
 
 // =========================================================== Options
 include::util/conditional-options-header.adoc[]
@@ -42,6 +48,14 @@ Incompatible with `--fail-if-noop`
 --fail-if-noop::
 Exit with non-zero exit code if switch to the already focused workspace.
 Incompatible with `--auto-back-and-forth`
+
+--all-monitors::
+Cycle through workspaces of all monitors, and show the found workspace on the focused monitor.
+Incompatible with `--stdin`
+
+--skip-visible::
+Skip workspaces that are visible on other monitors.
+Mimics herbstluftwm `use_index +1 --skip-visible`
 
 --stdin::
 Read the list of workspaces from stdin.
@@ -61,6 +75,9 @@ include::util/conditional-examples-header.adoc[]
 
 * Go to the next non empty workspace on the focused monitor: +
 `aerospace list-workspaces --monitor focused --empty no | aerospace workspace --stdin next`
+
+* Cycle through all workspaces on the focused monitor, skipping the ones visible on other monitors (herbstluftwm style): +
+`aerospace workspace --all-monitors --skip-visible --wrap-around next`
 
 // end::body[]
 
